@@ -33,6 +33,9 @@ namespace CampusSentinel.Pages.Incidents
         [BindProperty(SupportsGet = true)]
         public IncidentStatus? FilterStatus { get; set; }
 
+        [BindProperty(SupportsGet = true)]
+        public string? SearchTerm { get; set; }
+
         public async Task OnGetAsync(int pageNumber = 1)
         {
             CurrentPage = pageNumber;
@@ -49,7 +52,7 @@ namespace CampusSentinel.Pages.Incidents
                 }
             }
 
-            var result = await _incidentService.GetPagedIncidentsAsync(reportedByUserId, FilterSeverity, FilterStatus, CurrentPage, pageSize);
+            var result = await _incidentService.GetPagedIncidentsAsync(reportedByUserId, FilterSeverity, FilterStatus, SearchTerm, CurrentPage, pageSize);
             Incidents = result.Items;
             TotalCount = result.TotalCount;
             TotalPages = (TotalCount + pageSize - 1) / pageSize;

@@ -13,6 +13,7 @@ namespace CampusSentinel.Services
             int? reportedByUserId = null,
             IncidentSeverity? severity = null,
             IncidentStatus? status = null,
+            string? searchTerm = null,
             int page = 1,
             int pageSize = 10);
         Task<Incident> GetIncidentByIdAsync(int id);

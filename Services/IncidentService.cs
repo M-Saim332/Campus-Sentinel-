@@ -98,6 +98,7 @@ namespace CampusSentinel.Services
             int? reportedByUserId = null,
             IncidentSeverity? severity = null,
             IncidentStatus? status = null,
+            string? searchTerm = null,
             int page = 1,
             int pageSize = 10)
         {
@@ -113,6 +114,14 @@ namespace CampusSentinel.Services
 
             if (status.HasValue)
                 query = query.Where(i => i.Status == status.Value);
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var term = searchTerm.Trim().ToLower();
+                query = query.Where(i =>
+                    i.Title.ToLower().Contains(term) ||
+                    i.Location.ToLower().Contains(term));
+            }
 
             var totalCount = await query.CountAsync();
 

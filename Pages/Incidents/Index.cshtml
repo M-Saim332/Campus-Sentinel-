@@ -2,28 +2,43 @@
 @model CampusSentinel.Pages.Incidents.IndexModel
 @using CampusSentinel.Models
 
+@using Microsoft.AspNetCore.Mvc.Rendering
 @{
     ViewData["Title"] = "Incidents";
+
+    // Build severity options with a blank "All" entry at the top
+    var severityOptions = new SelectList(
+        new[] { new SelectListItem { Value = "", Text = "All Severities" } }
+            .Concat(Html.GetEnumSelectList<IncidentSeverity>()),
+        "Value", "Text", Model.FilterSeverity.HasValue ? ((int)Model.FilterSeverity.Value).ToString() : "");
+
+    // Build status options with a blank "All" entry at the top
+    var statusOptions = new SelectList(
+        new[] { new SelectListItem { Value = "", Text = "All Statuses" } }
+            .Concat(Html.GetEnumSelectList<IncidentStatus>()),
+        "Value", "Text", Model.FilterStatus.HasValue ? ((int)Model.FilterStatus.Value).ToString() : "");
 }
 
 <div class="cs-animate">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-        <input type="text" class="cs-input" placeholder="Search incidents..." style="max-width: 300px;" />
+        <h2 style="margin: 0; font-size: 1.4rem; color: var(--text-primary);">Incident Reports</h2>
         <a asp-page="./Create" class="cs-btn cs-btn-primary"><i class="ti ti-plus"></i> Report New</a>
     </div>
 
     <div class="cs-card" style="margin-bottom: 2rem;">
-        <form method="get" style="display: flex; gap: 1rem; align-items: flex-end;">
+        <form method="get" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+            <div class="cs-form-group" style="margin-bottom: 0; flex: 1; min-width: 180px;">
+                <label class="cs-label">Search</label>
+                <input asp-for="SearchTerm" type="text" class="cs-input" placeholder="Title or location..." />
+            </div>
             <div class="cs-form-group" style="margin-bottom: 0;">
                 <label class="cs-label">Severity</label>
-                <select asp-for="FilterSeverity" class="cs-select" asp-items="Html.GetEnumSelectList<IncidentSeverity>()">
-                    <option value="">All Severities</option>
+                <select asp-for="FilterSeverity" class="cs-select" asp-items="severityOptions">
                 </select>
             </div>
             <div class="cs-form-group" style="margin-bottom: 0;">
                 <label class="cs-label">Status</label>
-                <select asp-for="FilterStatus" class="cs-select" asp-items="Html.GetEnumSelectList<IncidentStatus>()">
-                    <option value="">All Statuses</option>
+                <select asp-for="FilterStatus" class="cs-select" asp-items="statusOptions">
                 </select>
             </div>
             <button type="submit" class="cs-btn cs-btn-primary">Filter</button>
@@ -115,7 +130,7 @@
             <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 0.5rem;">
                 @for (int i = 1; i <= Model.TotalPages; i++)
                 {
-                    <a asp-page="./Index" asp-route-pageNumber="@i" asp-route-FilterSeverity="@Model.FilterSeverity" asp-route-FilterStatus="@Model.FilterStatus" 
+                    <a asp-page="./Index" asp-route-pageNumber="@i" asp-route-FilterSeverity="@Model.FilterSeverity" asp-route-FilterStatus="@Model.FilterStatus" asp-route-SearchTerm="@Model.SearchTerm"
                        class="cs-btn @(i == Model.CurrentPage ? "cs-btn-primary" : "cs-btn-secondary")" style="padding: 0.5rem 1rem;">
                         @i
                     </a>
